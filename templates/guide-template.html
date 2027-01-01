@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>游遍中国·辽宁篇 · 攻略页模板</title>
+<style>
+  :root{
+    --bg:#f5f1ea; --card:#fff; --ink:#2b2620; --sub:#6b5f52;
+    --brand:#8c2f2f; --brand-2:#c89a4a; --line:#e6dccb;
+    --tag:#f0e6d2; --shadow:0 2px 10px rgba(80,60,30,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .wrap{max-width:960px;margin:0 auto;padding:16px}
+  header.top{background:linear-gradient(135deg,var(--brand),#6d2222);color:#fff;padding:22px 16px;border-radius:14px;box-shadow:var(--shadow)}
+  header.top h1{font-size:22px;margin-bottom:6px}
+  header.top p{opacity:.9}
+  .lang-bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .lang-bar button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font-size:13px}
+  .lang-bar button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+  section.block{background:var(--card);border-radius:14px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+  section.block h2{font-size:17px;color:var(--brand);border-left:4px solid var(--brand-2);padding-left:10px;margin-bottom:12px}
+  .map-svg{width:100%;height:auto;background:#faf6ee;border-radius:10px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+  .card h3{font-size:15px;margin-bottom:6px}
+  .card .meta{font-size:12px;color:var(--sub);margin:4px 0}
+  .tag{display:inline-block;background:var(--tag);border-radius:6px;padding:2px 8px;font-size:12px;margin:2px 4px 2px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+  th{color:var(--sub);font-weight:600}
+  .links{display:flex;gap:10px;flex-wrap:wrap}
+  .links a{display:inline-block;border:1px solid var(--brand);color:var(--brand);border-radius:10px;padding:8px 14px;text-decoration:none;font-size:13px}
+  .links a.baidu{border-color:var(--sub);color:var(--sub)}
+  .links a.qq{border-color:var(--brand-2);color:var(--brand-2)}
+  .card .links a{padding:4px 10px;font-size:12px;border-radius:8px}
+  .note{font-size:12px;color:var(--sub);margin-top:8px}
+  footer{font-size:12px;color:var(--sub);text-align:center;padding:20px 0}
+  @media(max-width:600px){.cards{grid-template-columns:1fr}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 data-i18n="title">游遍中国·辽宁篇</h1>
+    <p data-i18n="subtitle">沈阳及主要片区 出行攻略模板｜替换下方示例 JSON 即可出页</p>
+    <div class="lang-bar">
+      <button data-lang="zh" class="active">中文</button>
+      <button data-lang="en">English</button>
+      <button data-lang="ru">Русский</button>
+      <button data-lang="ja">日本語</button>
+    </div>
+  </header>
+
+  <!-- 1 线路总览示意图 -->
+  <section class="block" id="sec-map">
+    <h2 data-i18n="h_map">① 线路总览示意图</h2>
+    <svg class="map-svg" viewBox="0 0 600 420" role="img" aria-label="辽宁线路示意图">
+      <defs>
+        <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#8c2f2f"/>
+        </marker>
+      </defs>
+      <!-- 辽宁示意轮廓（非精确省界，仅作地理方位示意） -->
+      <path d="M250,48 L330,52 L360,96 L340,150 L356,206 L330,256 L316,306 L268,356 L226,332 L206,276 L186,220 L200,156 L214,100 Z"
+            fill="#f3e7d2" stroke="#c89a4a" stroke-width="2"/>
+      <g id="map-routes"></g>
+      <g id="map-points"></g>
+    </svg>
+    <p class="note" data-i18n="map_note">示意图为方位手绘（非精确省界）；点位、连线与类型以示例 JSON 为准；真实导航见文末地图链接区。</p>
+  </section>
+
+  <!-- 2 区域概览 -->
+  <section class="block" id="sec-overview">
+    <h2 data-i18n="h_overview">② 区域概览</h2>
+    <div id="overview-text"></div>
+  </section>
+
+  <!-- 3 交通表 -->
+  <section class="block" id="sec-transport">
+    <h2 data-i18n="h_transport">③ 交通表</h2>
+    <table id="transport-table">
+      <thead><tr><th data-i18n="t_mode">方式</th><th data-i18n="t_desc">参考信息</th><th data-i18n="t_note">备注</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- 4 景点卡片 -->
+  <section class="block" id="sec-attractions">
+    <h2 data-i18n="h_attractions">④ 景点卡片</h2>
+    <div class="cards" id="attraction-cards"></div>
+  </section>
+
+  <!-- 5 美食卡片 -->
+  <section class="block" id="sec-foods">
+    <h2 data-i18n="h_foods">⑤ 美食卡片</h2>
+    <div class="cards" id="food-cards"></div>
+  </section>
+
+  <!-- 6 购物卡片 -->
+  <section class="block" id="sec-shopping">
+    <h2 data-i18n="h_shopping">⑥ 购物卡片</h2>
+    <div class="cards" id="shopping-cards"></div>
+  </section>
+
+  <!-- 7 摄影卡片 -->
+  <section class="block" id="sec-photo">
+    <h2 data-i18n="h_photo">⑦ 摄影卡片</h2>
+    <div class="cards" id="photo-cards"></div>
+  </section>
+
+  <!-- 8 人群专线 -->
+  <section class="block" id="sec-itinerary">
+    <h2 data-i18n="h_itinerary">⑧ 人群专线</h2>
+    <div id="itinerary-list"></div>
+  </section>
+
+  <!-- 9 实用提示 -->
+  <section class="block" id="sec-tips">
+    <h2 data-i18n="h_tips">⑨ 实用提示</h2>
+    <ul id="tips-list"></ul>
+  </section>
+
+  <!-- 10 地图链接区 -->
+  <section class="block" id="sec-links">
+    <h2 data-i18n="h_links">⑩ 地图链接区</h2>
+    <div class="links" id="map-links"></div>
+    <p class="note" data-i18n="links_note">高德为默认入口，百度、腾讯备选；链接在新窗口打开，坐标体系见 scripts/map-links.js。</p>
+  </section>
+
+  <footer data-i18n="footer">图片仅供参考，实景以现场为准｜车次票价开放时间以官方当日公示为准｜游遍中国·辽宁篇</footer>
+</div>
+
+<script src="../scripts/map-links.js"></script>
+
+<!-- 示例 JSON：替换此数据即可生成完整攻略页 -->
+<script id="guide-data" type="application/json">
+{
+  "title": {
+    "zh": "沈阳首访经典 3 日线",
+    "en": "3-Day Classic",
+    "ru": "3 дня",
+    "ja": "3日間"
+  },
+  "subtitle": {
+    "zh": "博物馆·自然·美食",
+    "en": "Museum · Nature · Food",
+    "ru": "Музей · Природа · Еда",
+    "ja": "博物館・自然・グルメ"
+  },
+  "overview": {
+    "zh": "本省以滨海风光、山地古迹与辽菜美食为主要出行资源；具体点位、门票与开放时间以官方当日公示为准。",
+    "en": "待补充",
+    "ru": "待补充",
+    "ja": "待补充"
+  },
+  "transport": [
+    {
+      "mode": {
+        "zh": "高铁/动车",
+        "en": "HSR",
+        "ru": "Скорый поезд",
+        "ja": "高速鉄道"
+      },
+      "desc": {
+        "zh": "省会与片区中心城市间有铁路衔接，具体线路以 12306 当日查询为准",
+        "en": "Intercity rail; check 12306",
+        "ru": "Пригородный поезд, 12306",
+        "ja": "都市間鉄道、12306"
+      },
+      "note": {
+        "zh": "时刻票价以 12306 为准",
+        "en": "Check 12306",
+        "ru": "12306",
+        "ja": "12306"
+      }
+    },
+    {
+      "mode": {
+        "zh": "市内交通",
+        "en": "City transport",
+        "ru": "Городской транспорт",
+        "ja": "市内交通"
+      },
+      "desc": {
+        "zh": "地铁+打车，远郊景点可乘城际或公路接驳",
+        "en": "Metro + taxi; intercity/coach to suburbs",
+        "ru": "Метро + такси",
+        "ja": "地下鉄+タクシー"
+      },
+      "note": {
+        "zh": "高峰预留换乘时间",
+        "en": "Allow extra time",
+        "ru": "Пик-час",
+        "ja": "ラッシュ時余裕"
+      }
+    }
+  ],
+  "attractions": [
+    {
+      "name": {
+        "zh": "老北市景区",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "综合景观 · 国家 4A",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [
+        "国家 4A"
+      ],
+      "city": "沈阳市和平区"
+    },
+    {
+      "name": {
+        "zh": "中共满洲省委旧址纪念馆",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "人文展馆/历史遗迹 · 国家 3A",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [
+        "国家 3A"
+      ],
+      "city": "沈阳市"
+    },
+    {
+      "name": {
+        "zh": "宋雨桂艺术馆",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "人文展馆/历史遗迹 · 国家 3A",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [
+        "国家 3A"
+      ],
+      "city": "沈阳市"
+    }
+  ],
+  "foods": [
+    {
+      "name": {
+        "zh": "1. 葱烧辽参",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "海参葱烧软糯，葱香入味，海鲜大菜",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [],
+      "city": "大连及全省"
+    },
+    {
+      "name": {
+        "zh": "2. 海鲜焖子",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "淀粉焖子块煎至焦香，配海鲜丁与麻酱",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [],
+      "city": "大连"
+    },
+    {
+      "name": {
+        "zh": "6. 沈阳烤鸡架",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "鸡架熏烤拌料，干香下酒，街头小吃",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [],
+      "city": "沈阳"
+    }
+  ],
+  "shopping": [
+    {
+      "name": {
+        "zh": "盘锦大米",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "粮油主食",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [],
+      "city": "盘锦市"
+    },
+    {
+      "name": {
+        "zh": "营口大米",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "粮油主食",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [],
+      "city": "营口市"
+    }
+  ],
+  "photoSpots": [
+    {
+      "name": {
+        "zh": "1. 红海滩红毯",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "滨海湿地",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [],
+      "city": "盘锦"
+    }
+  ],
+  "itineraries": [
+    {
+      "name": {
+        "zh": "亲子轻松线（亲子",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "3 天",
+        "en": "待补充",
+        "ru": "待补充",
+        "ja": "待补充"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "zh": "博物馆与热门景区提前实名预约，证件原件入园。",
+      "en": "Book museums and popular sites in advance; bring original ID.",
+      "ru": "Бронируйте заранее, оригинал ID.",
+      "ja": "事前予約、身分証原本を持参。"
+    },
+    {
+      "zh": "山区、林区与边境方向注意天气、道路管制与保暖防滑。",
+      "en": "Watch weather, road controls and warmth in mountain/forest/border areas.",
+      "ru": "Погода, дороги, тепло в горах/лесу/на границе.",
+      "ja": "山間・林業・边境の天候と防寒に注意。"
+    },
+    {
+      "zh": "本篇不代购票、不代预约，价格以官方当日公示为准。",
+      "en": "No booking agency; prices follow official announcements.",
+      "ru": "Без посредников; цены по официальным данным.",
+      "ja": "代行予約なし、料金は公式発表を確認。"
+    }
+  ],
+  "mapPoints": [
+    {
+      "name": "老北市景区",
+      "type": "rail"
+    },
+    {
+      "name": "中共满洲省委旧址纪念馆",
+      "type": "rail"
+    },
+    {
+      "name": "宋雨桂艺术馆",
+      "type": "rail"
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  const data = JSON.parse(document.getElementById('guide-data').textContent);
+  let lang = 'zh';
+  const M = window.YoubianMapLinks || null;
+  const I18N = {
+    title:{zh:'游遍中国·辽宁篇',en:'Travel Across China · Liaoning',ru:'Путешествие по Китаю · Ляонин',ja:'中国巡り・遼寧編'},
+    subtitle:{zh:'沈阳及主要片区 出行攻略模板',en:'Liaoning guide template',ru:'шаблон маршрута',ja:'旅行テンプレート'},
+    h_map:{zh:'① 线路总览示意图',en:'① Route overview',ru:'① Схема маршрута',ja:'① ルート概略図'},
+    map_note:{zh:'示意图为方位手绘（非精确省界）；点位、连线与类型以示例 JSON 为准。',en:'Schematic sketch (not a precise boundary); points follow the sample JSON.',ru:'Схема-рисунок (не точная граница); точки из примера JSON.',ja:'手描き風の方位図（正確な省界ではない）、地点はサンプルJSONによる。'},
+    h_overview:{zh:'② 区域概览',en:'② Overview',ru:'② Обзор',ja:'② 概観'},
+    h_transport:{zh:'③ 交通表',en:'③ Transport',ru:'③ Транспорт',ja:'③ 交通'},
+    t_mode:{zh:'方式',en:'Mode',ru:'Вид',ja:'手段'},t_desc:{zh:'参考信息',en:'Details',ru:'Детали',ja:'内容'},t_note:{zh:'备注',en:'Note',ru:'Примечание',ja:'備考'},
+    h_attractions:{zh:'④ 景点卡片',en:'④ Attractions',ru:'④ Достопримечательности',ja:'④ 観光カード'},
+    h_foods:{zh:'⑤ 美食卡片',en:'⑤ Food',ru:'⑤ Еда',ja:'⑤ グルメ'},
+    h_shopping:{zh:'⑥ 购物卡片',en:'⑥ Shopping',ru:'⑥ Покупки',ja:'⑥ 買い物'},
+    h_photo:{zh:'⑦ 摄影卡片',en:'⑦ Photo spots',ru:'⑦ Фототочки',ja:'⑦ 撮影スポット'},
+    h_itinerary:{zh:'⑧ 人群专线',en:'⑧ Theme routes',ru:'⑧ Тематические маршруты',ja:'⑧ テーマ別ルート'},
+    h_tips:{zh:'⑨ 实用提示',en:'⑨ Tips',ru:'⑨ Советы',ja:'⑨ 実用情報'},
+    h_links:{zh:'⑩ 地图链接区',en:'⑩ Map links',ru:'⑩ Ссылки на карты',ja:'⑩ マップリンク'},
+    links_note:{zh:'高德为默认入口，百度、腾讯备选；链接在新窗口打开。',en:'Amap default; Baidu/Tencent alternatives; open in new tab.',ru:'Amap по умолчанию; Baidu/Tencent в запасе.',ja:'アマップ既定、バイドゥ/テンセント代替。'},
+    footer:{zh:'图片仅供参考，实景以现场为准｜车次票价以官方当日公示为准',en:'Images for reference; schedules and prices follow official notices.',ru:'Фото для справки; расписание и цены по официальным данным.',ja:'画像は参考、時刻・料金は公式発表を確認。'}
+  };
+  function t(obj){return (obj&&obj[lang])||(obj&&obj.zh)||'';}
+  function el(tag, cls, text){
+    const e=document.createElement(tag);
+    if(cls) e.className=cls;
+    if(text!=null) e.textContent=text;
+    return e;
+  }
+  // 辽宁范围投影：经度 118.5–125.8 → x 120–480；纬度 38.7–43.5 → y 360–40
+  function proj(lng, lat){
+    const x=120+(lng-118.5)/(125.8-118.5)*(480-120);
+    const y=360-(lat-38.7)/(43.5-38.7)*(360-40);
+    return [Math.max(120,Math.min(480,x)), Math.max(40,Math.min(360,y))];
+  }
+  function resolveName(point){
+    return (typeof point.name === 'string') ? point.name : t(point.name);
+  }
+  function mapHrefs(point){
+    const name = resolveName(point);
+    const city = point.city || '辽宁';
+    const kw = encodeURIComponent(name || '辽宁');
+    const reg = encodeURIComponent(city);
+    const fallback = {
+      amap: 'https://uri.amap.com/search?keyword='+kw+'&city='+reg,
+      baidu: 'https://map.baidu.com/search/'+kw+'/?region='+reg,
+      qq: 'https://apis.map.qq.com/uri/v1/search?keyword='+kw+'&region='+reg
+    };
+    if(!name) return fallback;
+    if(M && Number.isFinite(+point.lng) && Number.isFinite(+point.lat) && +point.lng!==0 && +point.lat!==0){
+      try{ return M.buildAll({name:name, city:city, lng:+point.lng, lat:+point.lat}); }catch(e){}
+    }
+    if(M){
+      try{
+        return {
+          amap: M.searchLink(name,'amap',city),
+          baidu: M.searchLink(name,'baidu',city),
+          qq: M.searchLink(name,'qq',city)
+        };
+      }catch(e){}
+    }
+    return fallback;
+  }
+  function addMapLinks(container, point){
+    const hrefs=mapHrefs(point);
+    const defs=[['amap','高德'],['baidu','百度'],['qq','腾讯']];
+    defs.forEach(([cls,label])=>{
+      const a=el('a',cls,label);
+      a.href=hrefs[cls];
+      a.target='_blank';
+      a.rel='noopener noreferrer';
+      container.appendChild(a);
+    });
+  }
+  function buildCard(item){
+    const d=el('div','card');
+    d.appendChild(el('h3',null,t(item.name)));
+    d.appendChild(el('div','meta',t(item.meta)));
+    const tags=el('div');
+    (item.tags||[]).forEach(x=>tags.appendChild(el('span','tag',String(x))));
+    d.appendChild(tags);
+    const links=el('div','links');
+    addMapLinks(links,item);
+    d.appendChild(links);
+    return d;
+  }
+
+  function renderText(){
+    document.querySelectorAll('[data-i18n]').forEach(e=>{
+      const k=e.dataset.i18n; if(I18N[k]) e.textContent=t(I18N[k]);
+    });
+    document.getElementById('overview-text').textContent=t(data.overview);
+
+    const tb=document.querySelector('#transport-table tbody'); tb.textContent='';
+    data.transport.forEach(r=>{
+      const tr=el('tr');
+      tr.appendChild(el('td',null,t(r.mode)));
+      tr.appendChild(el('td',null,t(r.desc)));
+      tr.appendChild(el('td',null,t(r.note)));
+      tb.appendChild(tr);
+    });
+
+    const groups=[['attraction-cards','attractions'],['food-cards','foods'],['shopping-cards','shopping'],['photo-cards','photoSpots']];
+    groups.forEach(([id,key])=>{
+      const box=document.getElementById(id); box.textContent='';
+      data[key].forEach(item=>box.appendChild(buildCard(item)));
+    });
+
+    const il=document.getElementById('itinerary-list'); il.textContent='';
+    data.itineraries.forEach(i=>{
+      const d=el('div','card');
+      d.appendChild(el('h3',null,t(i.name)));
+      d.appendChild(el('div','meta',t(i.meta)));
+      il.appendChild(d);
+    });
+
+    const tl=document.getElementById('tips-list'); tl.textContent='';
+    data.tips.forEach(x=>tl.appendChild(el('li',null,t(x))));
+
+    const lk=document.getElementById('map-links'); lk.textContent='';
+    const anchor=data.mapPoints&&data.mapPoints[0]?data.mapPoints[0]:{name:{zh:'辽宁',en:'Liaoning',ru:'Ляонин',ja:'遼寧'},city:'辽宁'};
+    addMapLinks(lk,anchor);
+
+    drawMap();
+  }
+
+  function drawMap(){
+    const pts=data.mapPoints||[];
+    const gPts=document.getElementById('map-points'); gPts.textContent='';
+    const gRt=document.getElementById('map-routes'); gRt.textContent='';
+    const typeColor={hsr:'#8c2f2f', rail:'#c89a4a', none:'#6b5f52'};
+    // 连线（按点位顺序）+ 箭头
+    const svgNS='http://www.w3.org/2000/svg';
+    for(let i=1;i<pts.length;i++){
+      if(!Number.isFinite(pts[i-1].lng)||!Number.isFinite(pts[i].lat)||!Number.isFinite(pts[i].lng)||!Number.isFinite(pts[i].lat)) continue;
+      const a=proj(pts[i-1].lng,pts[i-1].lat), b=proj(pts[i].lng,pts[i].lat);
+      const line=document.createElementNS(svgNS,'line');
+      line.setAttribute('x1',a[0]);line.setAttribute('y1',a[1]);
+      line.setAttribute('x2',b[0]);line.setAttribute('y2',b[1]);
+      line.setAttribute('stroke','#8c2f2f');line.setAttribute('stroke-width','1.6');
+      line.setAttribute('marker-end','url(#arrow)');
+      gRt.appendChild(line);
+    }
+    pts.forEach(p=>{
+      if(!Number.isFinite(p.lng)||!Number.isFinite(p.lat)) return;
+      const [x,y]=proj(p.lng,p.lat);
+      const c=document.createElementNS(svgNS,'circle');
+      c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',6);
+      c.setAttribute('fill',typeColor[p.type]||'#8c2f2f');
+      gPts.appendChild(c);
+      const txt=document.createElementNS(svgNS,'text');
+      txt.setAttribute('x',x+10);txt.setAttribute('y',y+4);txt.setAttribute('font-size','12');
+      txt.textContent=p.name;
+      gPts.appendChild(txt);
+    });
+  }
+
+  document.querySelectorAll('.lang-bar button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.lang-bar button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); lang=b.dataset.lang; renderText();
+  }));
+  renderText();
+})();
+</script>
+</body>
+</html>
